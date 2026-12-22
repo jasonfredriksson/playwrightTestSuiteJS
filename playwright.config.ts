@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   reporter: [
     ['html', { outputFolder: 'playwright-report' }],
-    ['list'],
+    ['list', { printSteps: true }],
     ['playwright-self-healing/reporter'],
   ],
   use: {

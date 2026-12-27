@@ -14,13 +14,13 @@ export class ManagerPage extends BasePage {
   get customerSelectDropdown() { return this.healablePage.locator('#userSelect'); }
   get currencySelectDropdown() { return this.healablePage.locator('#currency'); }
   get searchInput() { return this.healablePage.locator('[placeholder="Search Customer"]'); }
+  get firstNameInput() { return this.healablePage.getByPlaceholder('First Name'); }
+  get lastNameInput() { return this.healablePage.getByPlaceholder('Last Name'); }
+  get postCodeInput() { return this.healablePage.getByPlaceholder('Post Code'); }
 
   // .first()/.nth() chains not available on HealableLocator — plain Locators for these
   get addCustomerButton(): Locator { return this.page.getByRole('button', { name: 'Add Customer' }).first(); }
   get addCustomerSubmitButton(): Locator { return this.page.getByRole('button', { name: 'Add Customer' }).nth(1); }
-  get firstNameInput(): Locator { return this.page.getByPlaceholder('First Name'); }
-  get lastNameInput(): Locator { return this.page.getByPlaceholder('Last Name'); }
-  get postCodeInput(): Locator { return this.page.getByPlaceholder('Post Code'); }
 
   customerRow(firstName: string, lastName: string): Locator {
     return this.page.locator(`tbody tr:has-text('${firstName}'):has-text('${lastName}')`).last();
@@ -30,17 +30,30 @@ export class ManagerPage extends BasePage {
     return this.page.locator(`tbody tr:has-text('${firstName}'):has-text('${lastName}'):has-text('${postcode}')`);
   }
 
+  async waitForCustomerTable() {
+    await this.page.locator('table').waitFor({ state: 'visible' });
+    await this.page.locator('tbody tr').first().waitFor({ state: 'visible' });
+  }
+
+  private async acceptNextDialog() {
+    const dialog = await this.page.waitForEvent('dialog');
+    await dialog.accept();
+  }
+
   // Actions
   async clickAddCustomer() {
     await this.addCustomerButton.click();
+    await (await this.firstNameInput.resolved()).waitFor({ state: 'visible' });
   }
 
   async clickOpenAccount() {
     await this.openAccountButton.click();
+    await (await this.customerSelectDropdown.resolved()).waitFor({ state: 'visible' });
   }
 
   async clickCustomers() {
     await this.customersButton.click();
+    await this.waitForCustomerTable();
   }
 
   async fillFirstName(value: string) { await this.firstNameInput.fill(value); }
@@ -48,8 +61,9 @@ export class ManagerPage extends BasePage {
   async fillPostCode(value: string) { await this.postCodeInput.fill(value); }
 
   async submitAddCustomerForm() {
-    this.page.once('dialog', (d) => d.accept());
+    const dialogAccepted = this.acceptNextDialog();
     await this.addCustomerSubmitButton.click();
+    await dialogAccepted;
   }
 
   async addCustomer(customer: ManagerCustomer) {
@@ -64,8 +78,9 @@ export class ManagerPage extends BasePage {
     await this.clickOpenAccount();
     await this.customerSelectDropdown.selectOption({ label: `${customer.first_name} ${customer.last_name}` });
     await this.currencySelectDropdown.selectOption({ label: currency });
-    this.page.once('dialog', (d) => d.accept());
+    const dialogAccepted = this.acceptNextDialog();
     await this.processButton.click();
+    await dialogAccepted;
   }
 
   async deleteCustomer(firstName: string, lastName: string, postcode: string) {

@@ -1,7 +1,11 @@
 {
   "name": "playwright-framework-js",
   "version": "1.0.0",
-  "description": "Playwright TypeScript automation framework for XYZ Bank",
+  "description": "Playwright TypeScript automation suite for the XYZ Bank demo",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
@@ -9,7 +13,8 @@
     "test:report": "playwright show-report",
     "test:customer": "playwright test tests/customer",
     "test:manager": "playwright test tests/manager",
-    "test:negative": "playwright test tests/negative"
+    "test:negative": "playwright test tests/negative",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

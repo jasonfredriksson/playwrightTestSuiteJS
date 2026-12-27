@@ -6,3 +6,4 @@ playwright-report/
 blob-report/
 .healing-data/
 .env
+playwright/.cache/

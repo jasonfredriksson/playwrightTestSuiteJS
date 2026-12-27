@@ -24,7 +24,7 @@ test.describe('Negative Scenarios', () => {
       await customerPage.confirmWithdrawal();
     });
 
-    await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+    await customerPage.waitForTransactionMessage();
     const messageText = (await customerPage.successMessage.textContent()) ?? '';
     expect(messageText.toLowerCase()).toMatch(/fail|insufficient/);
   });
@@ -68,7 +68,7 @@ test.describe('Negative Scenarios', () => {
       await customerPage.confirmWithdrawal();
     });
 
-    await healablePage.page.waitForTimeout(1000);
+    await expect(customerPage.balance).toBeVisible();
     expect(parseInt(await customerPage.getBalanceText())).toBe(initialBalance);
   });
 
@@ -92,7 +92,7 @@ test.describe('Negative Scenarios', () => {
       await customerPage.confirmDeposit();
     });
 
-    await healablePage.page.waitForTimeout(1000);
+    await expect(customerPage.balance).toBeVisible();
     expect(parseInt(await customerPage.getBalanceText())).toBe(initialBalance);
   });
 
@@ -133,7 +133,7 @@ test.describe('Negative Scenarios', () => {
       await customerPage.confirmDeposit();
     });
 
-    await healablePage.page.waitForTimeout(2000);
+    await expect(customerPage.balance).toBeVisible();
 
     const finalBalance = parseInt(await customerPage.getBalanceText());
     if (finalBalance > initialBalance) {

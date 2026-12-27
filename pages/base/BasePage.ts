@@ -14,8 +14,8 @@ export class BasePage {
   }
 
   protected async navigateTo(path = '') {
-    await this.healablePage.goto(`${this.baseUrl}${path}`);
-    await this.healablePage.waitForLoadState('networkidle');
+    await this.healablePage.goto(`${this.baseUrl}${path}`, { waitUntil: 'domcontentloaded' });
+    await this.page.locator('button').first().waitFor({ state: 'visible' });
   }
 
   // Interactive — healing active, used by action methods

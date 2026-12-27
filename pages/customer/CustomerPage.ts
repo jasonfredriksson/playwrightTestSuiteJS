@@ -37,7 +37,7 @@ export class CustomerPage extends BasePage {
 
   async clickDeposit() {
     await this.depositButton.click();
-    await this.page.waitForSelector('text=Amount to be Deposited :', { state: 'visible', timeout: 3000 });
+    await this.page.getByText('Amount to be Deposited :').waitFor({ state: 'visible' });
   }
 
   async fillDepositAmount(amount: string) {
@@ -50,7 +50,7 @@ export class CustomerPage extends BasePage {
 
   async clickWithdrawal() {
     await this.withdrawalButton.click();
-    await this.page.waitForSelector('text=Amount to be Withdrawn :', { state: 'visible', timeout: 3000 });
+    await this.page.getByText('Amount to be Withdrawn :').waitFor({ state: 'visible' });
   }
 
   async fillWithdrawalAmount(amount: string) {
@@ -67,11 +67,17 @@ export class CustomerPage extends BasePage {
     return (await this.balance.textContent()) ?? '0';
   }
 
+  async waitForTransactionMessage() {
+    await this.successMessage.waitFor({ state: 'visible' });
+  }
+
   async clickTransactions() {
     await this.transactionsButton.click();
+    await this.page.waitForURL('**/listTx');
   }
 
   async clickReset() {
     await this.resetButton.click();
+    await this.page.locator('table').waitFor({ state: 'visible' });
   }
 }

@@ -78,8 +78,8 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(amount);
       await customerPage.confirmDeposit();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-      await expect(customerPage.successMessage).toHaveText('Deposit Successful');
+      await customerPage.waitForTransactionMessage();
+      await expect(customerPage.successMessage).toHaveText(testData.validation_messages.deposit_successful);
     });
 
     expect(parseInt(await customerPage.getBalanceText())).toBe(initialBalance + parseInt(amount));
@@ -88,8 +88,8 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickWithdrawal();
       await customerPage.fillWithdrawalAmount(withdrawal);
       await customerPage.confirmWithdrawal();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-      await expect(customerPage.successMessage).toHaveText('Transaction successful');
+      await customerPage.waitForTransactionMessage();
+      await expect(customerPage.successMessage).toHaveText(testData.validation_messages.withdrawal_successful);
     });
 
     expect(parseInt(await customerPage.getBalanceText())).toBe(initialBalance);
@@ -111,7 +111,7 @@ test.describe('Customer Edge Cases', () => {
         await customerPage.clickDeposit();
         await customerPage.fillDepositAmount(String(amount));
         await customerPage.confirmDeposit();
-        await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+        await customerPage.waitForTransactionMessage();
         running += amount;
         expect(parseInt(await customerPage.getBalanceText())).toBe(running);
       });
@@ -127,7 +127,7 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(testData.amounts.deposit_small);
       await customerPage.confirmDeposit();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step('Re-open Deposit tab', () => customerPage.clickDeposit());
 
@@ -141,13 +141,13 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(testData.amounts.deposit_xlarge);
       await customerPage.confirmDeposit();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step(`Withdraw ${testData.amounts.withdrawal_small}`, async () => {
       await customerPage.clickWithdrawal();
       await customerPage.fillWithdrawalAmount(testData.amounts.withdrawal_small);
       await customerPage.confirmWithdrawal();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step('Re-open Withdrawal tab', () => customerPage.clickWithdrawal());
 
@@ -171,20 +171,22 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(testData.amounts.deposit_small);
       await customerPage.confirmDeposit();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step(`Withdraw ${testData.amounts.withdrawal_small}`, async () => {
       await customerPage.clickWithdrawal();
       await customerPage.fillWithdrawalAmount(testData.amounts.withdrawal_small);
       await customerPage.confirmWithdrawal();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step('Open Transactions', () => customerPage.clickTransactions());
 
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
     await expect(healablePage.page.locator('table')).toBeVisible();
 
-    // Date filter may hide fresh transactions; verify table structure is correct
+    // Date filter may hide fresh transactions; reset restores the full list
+    await test.step('Reset', () => customerPage.clickReset());
+
     const headerRow = healablePage.page.locator('table tr').first();
     await expect(headerRow).toContainText('Amount');
     await expect(headerRow).toContainText('Transaction Type');
@@ -204,17 +206,14 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(testData.amounts.deposit_small);
       await customerPage.confirmDeposit();
-      await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
+      await customerPage.waitForTransactionMessage();
     });
     await test.step('Open Transactions', () => customerPage.clickTransactions());
 
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
     await expect(healablePage.page.locator('table')).toBeVisible();
 
-    const rowsBefore = await healablePage.page.locator('tbody tr').count();
-
     await test.step('Reset', () => customerPage.clickReset());
-    await healablePage.page.waitForTimeout(1000);
 
     expect(await healablePage.page.locator('tbody tr').count()).toBeGreaterThanOrEqual(0);
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
@@ -232,7 +231,7 @@ test.describe('Customer Edge Cases', () => {
       await customerPage.clickDeposit();
       await customerPage.fillDepositAmount(decimalAmount);
       await customerPage.confirmDeposit();
-      await healablePage.page.waitForTimeout(1500);
+      await expect(customerPage.balance).toBeVisible();
     });
 
     const finalBalanceText = await customerPage.getBalanceText();

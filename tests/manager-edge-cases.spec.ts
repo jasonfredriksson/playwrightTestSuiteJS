@@ -33,7 +33,7 @@ test.describe('Manager Edge Cases', () => {
     const { managerPage } = await managerLogin(healablePage);
 
     await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-    await healablePage.page.locator('table tr').first().waitFor({ state: 'visible', timeout: 10000 });
+    await managerPage.waitForCustomerTable();
 
     // Banking Project uses td elements for column headers
     const headerRow = healablePage.page.locator('table tr').first();
@@ -47,14 +47,14 @@ test.describe('Manager Edge Cases', () => {
     const customer = testData.manager_customers.count_test;
 
     await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-    await healablePage.page.waitForSelector('tbody tr');
+    await managerPage.waitForCustomerTable();
     const rowsBefore = await healablePage.page.locator('tbody tr').count();
 
     await test.step(`Add customer ${customer.first_name} ${customer.last_name}`, () =>
       managerPage.addCustomer(customer)
     );
     await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-    await healablePage.page.waitForSelector('tbody tr');
+    await managerPage.waitForCustomerTable();
 
     expect(await healablePage.page.locator('tbody tr').count()).toBe(rowsBefore + 1);
   });
@@ -67,13 +67,14 @@ test.describe('Manager Edge Cases', () => {
       managerPage.addCustomer(customer)
     );
     await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-    await healablePage.page.waitForSelector('tbody tr');
+    await managerPage.waitForCustomerTable();
     const totalRows = await healablePage.page.locator('tbody tr').count();
 
     await test.step(`Search for ${customer.first_name}`, () =>
       managerPage.searchCustomer(customer.first_name)
     );
-    await healablePage.page.waitForTimeout(500);
+    await expect(managerPage.customerRow(customer.first_name, customer.last_name)).toBeVisible();
+    await expect.poll(async () => healablePage.page.locator('tbody tr').count()).toBeLessThan(totalRows);
 
     const filteredRows = await healablePage.page.locator('tbody tr').count();
     expect(filteredRows).toBeLessThan(totalRows);
@@ -88,7 +89,7 @@ test.describe('Manager Edge Cases', () => {
     await test.step('Add customer (2nd — duplicate)', () => managerPage.addCustomer(customer));
     await test.step('Navigate to Customers', () => managerPage.clickCustomers());
 
-    await healablePage.page.locator('tbody tr').first().waitFor({ state: 'visible', timeout: 10000 });
+    await managerPage.waitForCustomerTable();
     expect(
       await healablePage.page
         .locator(`tbody tr:has-text('${customer.first_name}'):has-text('${customer.last_name}')`)
@@ -149,7 +150,7 @@ test.describe('Manager Edge Cases', () => {
       const { managerPage } = await managerLogin(healablePage);
 
       await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-      await healablePage.page.waitForSelector('tbody tr');
+      await managerPage.waitForCustomerTable();
       const rowsBefore = await healablePage.page.locator('tbody tr').count();
 
       await test.step(`Submit form with missing ${missingField}`, async () => {
@@ -158,11 +159,11 @@ test.describe('Manager Edge Cases', () => {
         if (fillLast) await managerPage.fillLastName(fillLast);
         if (fillPost) await managerPage.fillPostCode(fillPost);
         await managerPage.addCustomerSubmitButton.click();
-        await healablePage.page.waitForTimeout(800);
+        await expect(managerPage.addCustomerSubmitButton).toBeVisible();
       });
 
       await test.step('Navigate to Customers', () => managerPage.clickCustomers());
-      await healablePage.page.waitForSelector('tbody tr');
+      await managerPage.waitForCustomerTable();
       expect(await healablePage.page.locator('tbody tr').count()).toBe(rowsBefore);
     });
   }

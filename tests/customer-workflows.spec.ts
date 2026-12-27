@@ -36,8 +36,8 @@ test.describe('Customer Workflows', () => {
       await customerPage.confirmDeposit();
     });
 
-    await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-    await expect(customerPage.successMessage).toHaveText('Deposit Successful');
+    await customerPage.waitForTransactionMessage();
+    await expect(customerPage.successMessage).toHaveText(testData.validation_messages.deposit_successful);
   });
 
   test('withdrawal with success message', async ({ healablePage, testData }) => {
@@ -62,8 +62,8 @@ test.describe('Customer Workflows', () => {
       await customerPage.confirmWithdrawal();
     });
 
-    await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-    await expect(customerPage.successMessage).toHaveText('Transaction successful');
+    await customerPage.waitForTransactionMessage();
+    await expect(customerPage.successMessage).toHaveText(testData.validation_messages.withdrawal_successful);
   });
 
   test('multiple transactions validate balance', async ({ healablePage, testData }) => {
@@ -86,8 +86,8 @@ test.describe('Customer Workflows', () => {
         await customerPage.clickDeposit();
         await customerPage.fillDepositAmount(amount);
         await customerPage.confirmDeposit();
-        await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-        await expect(customerPage.successMessage).toHaveText('Deposit Successful');
+        await customerPage.waitForTransactionMessage();
+        await expect(customerPage.successMessage).toHaveText(testData.validation_messages.deposit_successful);
       });
     }
 
@@ -96,13 +96,19 @@ test.describe('Customer Workflows', () => {
         await customerPage.clickWithdrawal();
         await customerPage.fillWithdrawalAmount(amount);
         await customerPage.confirmWithdrawal();
-        await customerPage.successMessage.waitFor({ state: 'visible', timeout: 5000 });
-        await expect(customerPage.successMessage).toHaveText('Transaction successful');
+        await customerPage.waitForTransactionMessage();
+        await expect(customerPage.successMessage).toHaveText(testData.validation_messages.withdrawal_successful);
       });
     }
 
     const finalBalance = await customerPage.getBalanceText();
-    const expectedChange = 1000 + 2000 + 3000 - 500 - 750 - 1000;
+    const expectedChange =
+      parseInt(amounts.deposit_small) +
+      parseInt(amounts.deposit_medium) +
+      parseInt(amounts.deposit_large) -
+      parseInt(amounts.withdrawal_small) -
+      parseInt(amounts.withdrawal_medium) -
+      parseInt(amounts.withdrawal_large);
     expect(parseInt(finalBalance) - parseInt(initialBalance)).toBe(expectedChange);
   });
 });

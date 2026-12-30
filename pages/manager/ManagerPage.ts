@@ -90,4 +90,9 @@ export class ManagerPage extends BasePage {
   async searchCustomer(name: string) {
     await this.searchInput.fill(name);
   }
+
+  // The Banking Project renders column headers as td cells inside the first row.
+  get customerHeaderRow(): Locator { return this.page.getByRole('table').getByRole('row').first(); }
+  async customerRowCount(): Promise<number> { return this.page.locator('tbody tr').count(); }
+
 }

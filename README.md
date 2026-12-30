@@ -20,7 +20,7 @@ Demo customer names keep the spelling used by the application (`Hermoine Granger
 
 ## Architecture
 
-Page objects live in `pages/` and receive a `HealablePage` from `playwright-self-healing`.
+Page objects live in `pages/` and receive a `HealablePage` from `playwright-self-healing`. Specs do not declare locators; table rows and headers are exposed by `CustomerPage` and `ManagerPage`.
 
 - **`healablePage.*`** — interactive controls (buttons, inputs, dropdowns) where healing is active
 - **`page.*`** — assertion targets and locators that need `.first()`, `.nth()`, or `.last()`, which `HealableLocator` does not support

@@ -80,4 +80,11 @@ export class CustomerPage extends BasePage {
     await this.resetButton.click();
     await this.page.locator('table').waitFor({ state: 'visible' });
   }
+
+  // Read-only transaction table targets. The demo table has no roles beyond table/row, and cells are plain td elements.
+  get transactionsTable(): Locator { return this.page.getByRole('table'); }
+  get transactionHeaderRow(): Locator { return this.page.getByRole('table').getByRole('row').first(); }
+  get creditOrDebitCell(): Locator { return this.page.getByRole('cell').filter({ hasText: /^(Credit|Debit)$/ }).first(); }
+  async transactionRowCount(): Promise<number> { return this.page.locator('tbody tr').count(); }
+
 }

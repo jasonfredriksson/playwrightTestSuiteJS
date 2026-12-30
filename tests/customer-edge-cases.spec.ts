@@ -182,19 +182,19 @@ test.describe('Customer Edge Cases', () => {
     await test.step('Open Transactions', () => customerPage.clickTransactions());
 
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
-    await expect(healablePage.page.locator('table')).toBeVisible();
+    await expect(customerPage.transactionsTable).toBeVisible();
 
     // Date filter may hide fresh transactions; reset restores the full list
     await test.step('Reset', () => customerPage.clickReset());
 
-    const headerRow = healablePage.page.locator('table tr').first();
+    const headerRow = customerPage.transactionHeaderRow;
     await expect(headerRow).toContainText('Amount');
     await expect(headerRow).toContainText('Transaction Type');
 
-    const rowCount = await healablePage.page.locator('tbody tr').count();
+    const rowCount = await customerPage.transactionRowCount();
     if (rowCount > 0) {
       await expect(
-        healablePage.page.locator("td:has-text('Credit'), td:has-text('Debit')").first()
+        customerPage.creditOrDebitCell
       ).toBeVisible({ timeout: 5000 });
     }
   });
@@ -211,11 +211,11 @@ test.describe('Customer Edge Cases', () => {
     await test.step('Open Transactions', () => customerPage.clickTransactions());
 
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
-    await expect(healablePage.page.locator('table')).toBeVisible();
+    await expect(customerPage.transactionsTable).toBeVisible();
 
     await test.step('Reset', () => customerPage.clickReset());
 
-    expect(await healablePage.page.locator('tbody tr').count()).toBeGreaterThanOrEqual(0);
+    expect(await customerPage.transactionRowCount()).toBeGreaterThanOrEqual(0);
     await expect(healablePage.page).toHaveURL(/#\/listTx/);
   });
 
